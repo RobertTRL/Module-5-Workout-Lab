@@ -128,7 +128,7 @@ class WorkoutExercise(db.Model):
 class WorkoutExerciseSchema(Schema):
     reps = fields.Int(required=True, validate=validate.length(min=1))
     sets = fields.Int(required=True, validate=validate.length(min=1))
-    duration_seconds = fields.Int(validate=validate.length(min=1))
+    duration_seconds = fields.Int(required=False, validate=validate.length(min=1))
 
     exercise = fields.Nested(lambda: ExerciseSchema(exclude=("workoutexercises",)))
     workout = fields.Nested(lambda: WorkoutSchema(exclude=("workoutexercises",)))
