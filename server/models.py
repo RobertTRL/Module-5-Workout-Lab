@@ -89,6 +89,14 @@ class Workout(db.Model):
             raise ValueError("You cannot enter a negative duration")
 
         return duration_minutes
+
+    @validates("notes")
+    def validate_notes(self, key, notes):
+        if len(notes) > 250:
+            raise ValueError("Your notes cannot be more than 250 chars long")
+
+        return notes
+    
 class WorkoutExercise(db.Model):
     __tablename__ = 'workoutexercises'
 
