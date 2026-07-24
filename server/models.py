@@ -53,6 +53,13 @@ class Exercise(db.Model):
 
         return name
 
+    @validates("equipment_needed")
+    def validate_equipment_needed(self, key, equipment_needed):
+        if equipment_needed not in (True, False):
+            raise ValueError("You can only enter True or False")    
+
+        return equipment_needed
+    
 class Workout(db.Model):
     __tablename__ = 'workouts'
 
