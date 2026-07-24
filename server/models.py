@@ -39,7 +39,7 @@ class Exercise(db.Model):
     category = db.Column(db.String)
     equipment_needed = db.Column(db.Boolean, default=True)
 
-    workoutexercises = db.relationship("WorkoutExercise", back_populates="exercise")
+    workoutexercises = db.relationship("WorkoutExercise", back_populates="exercise", cascade="all delete-orphan")
 
     workouts = association_proxy("workoutexercises", "workout")
 
@@ -51,7 +51,7 @@ class Workout(db.Model):
     duration_minutes = db.Column(db.Integer, db.CheckConstraints("duration_minutes > 0"))
     notes = db.Column(db.String(250))
 
-    workoutexercises = db.relationship("WorkoutExercise", back_populates="workout")
+    workoutexercises = db.relationship("WorkoutExercise", back_populates="workout", cascade="all delete-orphan")
 
     exercises = association_proxy("workoutexercises", "exercise")
 
@@ -59,8 +59,8 @@ class WorkoutExercise(db.Model):
     __tablename__ = 'workoutexercises'
 
     id = db.Column(db.Integer, primary_key=True)
-    workout_id = db.Column(db.Integer, db.ForeignKey("workouts.id"))
-    exercise_id = db.Column(db.Integer, db.ForeignKey("exercises.id"))
+    workout_id = db.Column(db.Integer, db.ForeignKey("workouts.id"), nullable=False)
+    exercise_id = db.Column(db.Integer, db.ForeignKey("exercises.id"), nullable=False)
     reps = db.Column(db.Integer, db.CheckConstraints("reps > 0"))
     sets = db.Column(db.Integer, db.CheckConstraints("sets > 0"))
     duration_seconds = db.Column(db.Integer, db.CheckConstraints("duration_seconds > 0"))
