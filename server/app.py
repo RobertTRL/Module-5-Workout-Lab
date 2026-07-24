@@ -89,5 +89,10 @@ def delete_workout(id):
 
     return jsonify(WorkoutSchema.dump(workout)), 200
 
+@app.route("/exercises", methods=["GET"])
+def get_exercises():
+    exercises = Exercise.query.all()
+    return jsonify(ExerciseSchema.dump(exercises, many=True)), 200
+
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
