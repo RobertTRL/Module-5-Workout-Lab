@@ -1,6 +1,6 @@
-from flask import Flask, make_response, jsonify
+from flask import Flask, jsonify, request
 from flask_migrate import Migrate
-
+from marshmallow import ValidationError
 from models import *
 
 app = Flask(__name__)
@@ -48,6 +48,34 @@ def get_workout_by_id(id):
         return jsonify({"error": f"Workout with id {id} not found"}), 404
 
     return jsonify(WorkoutSchema.dump(workout)), 200
+
+@app.route("/workouts", methods=["POST"])
+def create_workout():
+    json_data = request.get_json()
+
+    if not data:
+        return jsonify({"errors" : "No data provided"}), 404
+
+    try:
+        data = WorkoutSchema.load(json_data)
+
+    except ValidationError as err:
+        return jsonify({"error_description" : err.messages}), 400
+
+    try:
+        new_workout = Workout(
+            date=data.get("date"),
+            duration_minutes=data["duration_minutes"],
+            notes=data.get("notes"),
+        )
+
+    except ValueError as err:
+        return jsonify({"errors": str(err)}), 400
+
+    db.session.add(new_workout)
+    db.session.commit()
+
+    return jsonify(WorkoutSchema.dump(new_workout)), 201
 
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
