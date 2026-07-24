@@ -77,9 +77,6 @@ class Workout(db.Model):
     def validate_date(self, key, dateArg):
         if dateArg and not isinstance(dateArg, date):
             raise ValueError("Your date is not a valid date object")
-        
-        if dateArg and dateArg < date.today():
-            raise ValueError("Your date cannot be in the past")
 
         return dateArg
 
