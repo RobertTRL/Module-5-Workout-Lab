@@ -59,7 +59,7 @@ class ExerciseSchema(Schema):
     category = fields.String()
     equipment_needed = fields.Bool()
 
-    workoutexercises = fields.List(fields.Nested(lambda: WorkoutExerciseSchema(exclude=(exercise,))))
+    workoutexercises = fields.List(fields.Nested(lambda: WorkoutExerciseSchema(exclude=("exercise,"))))
         
 class Workout(db.Model):
     __tablename__ = 'workouts'
