@@ -44,3 +44,18 @@ The API runs at `http://localhost:5555`.
 - Flask-SQLAlchemy / Flask-Migrate
 - Marshmallow (validation/serialization)
 - SQLite
+
+## Contributing
+ 
+Contributions are welcome. To get started:
+ 
+1. Fork the repo and create a feature branch (`git checkout -b feature/your-feature`)
+2. Make your changes and run the existing tests
+3. Commit with a clear message and push your branch
+4. Open a pull request describing what changed and why
+Please keep model validations and Marshmallow schemas in sync when adding or changing fields.
+
+## Author
+ 
+**Robert Toroitich** ([RobertTRL](https://github.com/RobertTRL))
+Full-Stack Software Engineer
