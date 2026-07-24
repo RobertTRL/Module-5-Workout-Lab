@@ -1,6 +1,10 @@
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import validates
-db = SQLAlchemy()
+from sqlalchemy import MetaData
+from sqlalchemy.ext.associationproxy import association_proxy
+from marshmallow import Schema, fields
+
+db = SQLAlchemy(metadata=MetaData)
 
 # Define Models here
 """
