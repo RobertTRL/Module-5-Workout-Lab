@@ -1,4 +1,4 @@
-from flask import Flask, make_response
+from flask import Flask, make_response, jsonify
 from flask_migrate import Migrate
 
 from models import *
@@ -34,6 +34,11 @@ DELETE /exercises/<id> -> Stretch goal: delete associated WorkoutExercises
 
 POST /workouts/<workout_id>/exercises/<exercise_id>/workout_exercises -> Add an exercise to a workout, including reps/sets/duration
 """
+
+@app.route("/workouts", methods=["GET"])
+def get_workouts():
+    workouts = Workout.query.all()
+    return jsonify(WorkoutSchema.dump(workouts, many=True)), 200
 
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
