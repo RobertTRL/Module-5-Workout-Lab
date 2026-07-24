@@ -93,7 +93,7 @@ class Workout(db.Model):
 
     @validates("notes")
     def validate_notes(self, key, notes):
-        if len(notes) > 250:
+        if notes and len(notes) > 250:
             raise ValueError("Your notes cannot be more than 250 chars long")
 
         return notes
