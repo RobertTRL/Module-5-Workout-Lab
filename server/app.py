@@ -40,7 +40,7 @@ def get_workouts():
     workouts = Workout.query.all()
     return jsonify(WorkoutSchema.dump(workouts, many=True)), 200
 
-@app.route("/workouts/<id>", methods=["GET"])
+@app.route("/workouts/<int:id>", methods=["GET"])
 def get_workout_by_id(id):
     workout = db.session.get(Workout, id)
 
