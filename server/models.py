@@ -82,7 +82,13 @@ class Workout(db.Model):
             raise ValueError("Your date cannot be in the past")
 
         return dateArg
-        
+
+    @validate_date("duration_minutes")
+    def validate_duration_minutes(self, key, duration_minutes):
+        if duration_minutes <= 0:
+            raise ValueError("You cannot enter a negative duration")
+
+        return duration_minutes
 class WorkoutExercise(db.Model):
     __tablename__ = 'workoutexercises'
 
