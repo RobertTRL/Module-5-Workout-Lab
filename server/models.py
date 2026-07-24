@@ -122,7 +122,12 @@ class WorkoutExercise(db.Model):
 
     @validates("reps", "sets", "duration_seconds")
     def positive_num_validator(self, key, value):
-        if value and value < 0:
+        if value is None:
+            if key in ("reps", "sets"):
+                raise ValueError(f"{key} is required")
+            return value
+    
+        if value < 0:
             raise ValueError(f"Your {key} value cannot be negative")
 
         return value
