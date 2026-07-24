@@ -98,9 +98,9 @@ class Workout(db.Model):
         return notes
 
 class WorkoutSchema(Schema):
-    date = fields.Date()
-    duration_minutes = fields.Integer()
-    notes = fields.String(validate=validate.length(max=250))
+    date = fields.Date(required=False)
+    duration_minutes = fields.Integer(required=True)
+    notes = fields.String(required=False, validate=validate.length(max=250))
 
     workouts = fields.List(fields.Nested(exclude=("workout",)))
         
