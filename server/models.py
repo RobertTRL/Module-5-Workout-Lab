@@ -6,7 +6,7 @@ from sqlalchemy.ext.associationproxy import association_proxy
 from marshmallow import Schema, fields, validate
 from datetime import date
 
-db = SQLAlchemy(metadata=MetaData)
+db = SQLAlchemy(metadata=MetaData())
 
 # Define Models here
 """
