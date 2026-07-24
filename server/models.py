@@ -60,3 +60,8 @@ class WorkoutExercise(db.Model):
     reps = db.Column(db.Integer, db.CheckConstraints("reps > 0"))
     sets = db.Column(db.Integer, db.CheckConstraints("sets > 0"))
     duration_seconds = db.Column(db.Integer, db.CheckConstraints("duration_seconds > 0"))
+
+    exercise = db.relationship("Exercise", back_populates="workoutexercises")
+
+    workout = db.relationship("Workout", back_populates="workoutexercises")
+
