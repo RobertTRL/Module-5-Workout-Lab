@@ -3,7 +3,7 @@ from sqlalchemy.orm import validates
 from sqlalchemy import MetaData
 from sqlalchemy.sql import func
 from sqlalchemy.ext.associationproxy import association_proxy
-from marshmallow import Schema, fields
+from marshmallow import Schema, fields, validate
 from datetime import date
 
 db = SQLAlchemy(metadata=MetaData)
@@ -117,3 +117,11 @@ class WorkoutExercise(db.Model):
             raise ValueError(f"Your {key} value cannot be negative")
 
         return value
+
+class WorkoutExerciseSchema(Schema):
+    reps = fields.Int(required=True, validate=validate.length(min=1))
+    sets = fields.Int(required=True, validate=validate.length(min=1))
+    duration_seconds = fields.Int(validate=validate.length(min=1))
+
+    exercise = fields.Nested(lambda: ExerciseSchema(exclude=("workoutexercises",)))
+    workout = fields.Nested(lambda: WorkoutSchema(exclude=("workoutexercises",)))
