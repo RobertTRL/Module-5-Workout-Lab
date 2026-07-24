@@ -34,9 +34,9 @@ class Exercise(db.Model):
     __tablename__ = 'exercises'
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String)
+    name = db.Column(db.String, nullable=False)
     category = db.Column(db.String)
-    equipment_needed = db.Column(db.Boolean)
+    equipment_needed = db.Column(db.Boolean, default=True)
 
 class Workout(db.Model):
     __tablename__ = 'workouts'
