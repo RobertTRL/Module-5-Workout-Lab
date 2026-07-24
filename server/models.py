@@ -117,14 +117,14 @@ class WorkoutExercise(db.Model):
     workout = db.relationship("Workout", back_populates="workoutexercises")
 
     @validates("reps", "sets", "duration_seconds")
-    def positive_num_validator(self, key, value):
+    def greater_than_zero_validator(self, key, value):
         if value is None:
             if key in ("reps", "sets"):
                 raise ValueError(f"{key} is required")
             return value
     
-        if value < 0:
-            raise ValueError(f"Your {key} value cannot be negative")
+        if value <= 0:
+            raise ValueError(f"Your {key} value must be greater than zero")
 
         return value
 
