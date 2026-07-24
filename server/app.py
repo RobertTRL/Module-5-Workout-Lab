@@ -12,6 +12,28 @@ migrate = Migrate(app, db)
 db.init_app(app)
 
 # Define Routes here
+"""
+GET /workouts -> List all workouts
+
+GET /workouts/<id> -> Stretch goal: include reps/sets/duration data from WorkoutExercises
+                   -> Show a single workout with its associated exercises
+
+POST /workouts -> Create a workout
+
+DELETE /workouts/<id> -> Stretch goal: delete associated WorkoutExercises
+                      -> Delete a workout
+
+GET /exercises -> List all exercises
+
+GET /exercises/<id> -> Show an exercise and associated workouts
+
+POST /exercises -> Create an exercise
+
+DELETE /exercises/<id> -> Stretch goal: delete associated WorkoutExercises
+                       -> Delete an exercise
+
+POST /workouts/<workout_id>/exercises/<exercise_id>/workout_exercises -> Add an exercise to a workout, including reps/sets/duration
+"""
 
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
