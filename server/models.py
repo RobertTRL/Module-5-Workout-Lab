@@ -51,6 +51,10 @@ class Workout(db.Model):
     duration_minutes = db.Column(db.Integer, db.CheckConstraints("duration_minutes > 0"))
     notes = db.Column(db.String(250))
 
+    workoutexercises = db.relationship("WorkoutExercise", back_populates="workout")
+
+    exercises = association_proxy("workoutexercises", "exercise")
+
 class WorkoutExercise(db.Model):
     __tablename__ = 'workoutexercises'
 
