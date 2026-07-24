@@ -55,6 +55,7 @@ class Exercise(db.Model):
         return name
 
 class ExerciseSchema(Schema):
+    id = fields.Integer(dump_only=True)
     name = fields.String(required=True)
     category = fields.String(required=False)
     equipment_needed = fields.Bool(required=False)
@@ -98,6 +99,7 @@ class Workout(db.Model):
         return notes
 
 class WorkoutSchema(Schema):
+    id = fields.Integer(dump_only=True)
     date = fields.Date(required=False)
     duration_minutes = fields.Integer(required=True)
     notes = fields.String(required=False, validate=validate.length(max=250))
@@ -126,6 +128,7 @@ class WorkoutExercise(db.Model):
         return value
 
 class WorkoutExerciseSchema(Schema):
+    id = fields.Integer(dump_only=True)
     reps = fields.Int(required=True, validate=validate.length(min=1))
     sets = fields.Int(required=True, validate=validate.length(min=1))
     duration_seconds = fields.Int(required=False, validate=validate.length(min=1))
