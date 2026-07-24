@@ -104,7 +104,7 @@ class WorkoutSchema(Schema):
     duration_minutes = fields.Integer(required=True)
     notes = fields.String(required=False, validate=validate.Length(max=250))
 
-    workouts = fields.List(fields.Nested(lambda :WorkoutExerciseSchema, exclude=("workout",)), dump_only=True)
+    workoutexercises = fields.List(fields.Nested(lambda :WorkoutExerciseSchema, exclude=("workout",)), dump_only=True)
         
 class WorkoutExercise(db.Model):
     __tablename__ = 'workoutexercises'
