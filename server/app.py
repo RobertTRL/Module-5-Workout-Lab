@@ -77,7 +77,7 @@ def create_workout():
 
     return jsonify(WorkoutSchema.dump(new_workout)), 201
 
-@app.route("/workouts/<id>", methods=["GET"])
+@app.route("/workouts/<id>", methods=["DELETE"])
 def delete_workout(id):
     workout = db.session.get(Workout, id)
     
