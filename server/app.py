@@ -40,5 +40,14 @@ def get_workouts():
     workouts = Workout.query.all()
     return jsonify(WorkoutSchema.dump(workouts, many=True)), 200
 
+@app.route("/workouts/<id>", methods=["GET"])
+def get_workout_by_id(id):
+    workout = db.session.get(Workout, id)
+
+    if not workout:
+        return jsonify({"error": f"Workout with id {id} not found"}), 404
+
+    return jsonify(WorkoutSchema.dump(workout)), 200
+
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
