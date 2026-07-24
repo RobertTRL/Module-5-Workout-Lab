@@ -4,6 +4,7 @@ from sqlalchemy import MetaData
 from sqlalchemy.sql import func
 from sqlalchemy.ext.associationproxy import association_proxy
 from marshmallow import Schema, fields
+from datetime import date
 
 db = SQLAlchemy(metadata=MetaData)
 
@@ -72,6 +73,16 @@ class Workout(db.Model):
 
     exercises = association_proxy("workoutexercises", "exercise")
 
+    @validates("date")
+    def validate_date(self, key, dateArg):
+        if dateArg and isinstance(dateArg, date):
+            raise ValueError("Your date is not a valid date object")
+        
+        if dateArg and dateArg < date.today():
+            raise ValueError("Your date cannot be in the past")
+
+        return dateArg
+        
 class WorkoutExercise(db.Model):
     __tablename__ = 'workoutexercises'
 
