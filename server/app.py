@@ -2,6 +2,7 @@ from flask import Flask, jsonify, request
 from flask_migrate import Migrate
 from marshmallow import ValidationError
 from models import *
+from datetime import date
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///app.db'
@@ -64,7 +65,7 @@ def create_workout():
 
     try:
         new_workout = Workout(
-            date=data.get("date"),
+            date=data.get("date", date.today()),
             duration_minutes=data["duration_minutes"],
             notes=data.get("notes"),
         )
