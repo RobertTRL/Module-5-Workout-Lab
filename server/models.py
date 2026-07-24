@@ -67,7 +67,7 @@ class Workout(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date, server_default=func.current_date())
-    duration_minutes = db.Column(db.Integer, db.CheckConstraints("duration_minutes > 0"), nullable=False)
+    duration_minutes = db.Column(db.Integer, db.CheckConstraint("duration_minutes > 0"), nullable=False)
     notes = db.Column(db.String(250))
 
     workoutexercises = db.relationship("WorkoutExercise", back_populates="workout", cascade="all delete-orphan")
@@ -112,9 +112,9 @@ class WorkoutExercise(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     workout_id = db.Column(db.Integer, db.ForeignKey("workouts.id"), nullable=False)
     exercise_id = db.Column(db.Integer, db.ForeignKey("exercises.id"), nullable=False)
-    reps = db.Column(db.Integer, db.CheckConstraints("reps > 0"), nullable=False)
-    sets = db.Column(db.Integer, db.CheckConstraints("sets > 0"), nullable=False)
-    duration_seconds = db.Column(db.Integer, db.CheckConstraints("duration_seconds > 0"))
+    reps = db.Column(db.Integer, db.CheckConstraint("reps > 0"), nullable=False)
+    sets = db.Column(db.Integer, db.CheckConstraint("sets > 0"), nullable=False)
+    duration_seconds = db.Column(db.Integer, db.CheckConstraint("duration_seconds > 0"))
 
     exercise = db.relationship("Exercise", back_populates="workoutexercises")
 
