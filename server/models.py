@@ -39,6 +39,10 @@ class Exercise(db.Model):
     category = db.Column(db.String)
     equipment_needed = db.Column(db.Boolean, default=True)
 
+    workoutexercises = db.relationship("WorkoutExercise", back_populates="exercise")
+
+    workouts = association_proxy("workoutexercises", "workout")
+
 class Workout(db.Model):
     __tablename__ = 'workouts'
 
