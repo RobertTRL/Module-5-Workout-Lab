@@ -40,7 +40,7 @@ class Exercise(db.Model):
     category = db.Column(db.String)
     equipment_needed = db.Column(db.Boolean, default=True)
 
-    workoutexercises = db.relationship("WorkoutExercise", back_populates="exercise", cascade="all delete-orphan")
+    workoutexercises = db.relationship("WorkoutExercise", back_populates="exercise", cascade="all, delete-orphan")
 
     workouts = association_proxy("workoutexercises", "workout")
 
@@ -70,7 +70,7 @@ class Workout(db.Model):
     duration_minutes = db.Column(db.Integer, db.CheckConstraint("duration_minutes > 0"), nullable=False)
     notes = db.Column(db.String(250))
 
-    workoutexercises = db.relationship("WorkoutExercise", back_populates="workout", cascade="all delete-orphan")
+    workoutexercises = db.relationship("WorkoutExercise", back_populates="workout", cascade="all, delete-orphan")
 
     exercises = association_proxy("workoutexercises", "exercise")
 
