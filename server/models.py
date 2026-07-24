@@ -43,6 +43,16 @@ class Exercise(db.Model):
 
     workouts = association_proxy("workoutexercises", "workout")
 
+    @validates("name")
+    def validate_name(self, key, name):
+        if not name.strip():
+            raise ValueError("You cannot enter an empty string or whitespace chars only")
+
+        if name is None:
+            raise ValueError("You cannot enter None as a value")
+
+        return name
+
 class Workout(db.Model):
     __tablename__ = 'workouts'
 
