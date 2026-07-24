@@ -103,5 +103,33 @@ def get_exercise_by_id(id):
 
     return jsonify(ExerciseSchema.dump(exercise)), 200
 
+@app.route("/exercises", methods=["POST"])
+def create_exercise():
+    json_data = request.get_json()
+
+    if not data:
+        return jsonify({"errors" : "No data provided"}), 404
+
+    try:
+        data = ExerciseSchema.load(json_data)
+
+    except ValidationError as err:
+        return jsonify({"error_description" : err.messages}), 400
+
+    try:
+        new_exercise = Exercise(
+            name=data["name"],
+            category=data.get("category"),
+            equipment_needed=data.get("equipment_needed"),
+        )
+
+    except ValueError as err:
+        return jsonify({"errors": str(err)}), 400
+
+    db.session.add(new_exercise)
+    db.session.commit()
+
+    return jsonify(WorkoutSchema.dump(new_exercise)), 201
+
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
