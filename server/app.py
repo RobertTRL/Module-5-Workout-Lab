@@ -94,5 +94,14 @@ def get_exercises():
     exercises = Exercise.query.all()
     return jsonify(ExerciseSchema.dump(exercises, many=True)), 200
 
+@app.route("/exercises/<int:id>", methods=["GET"])
+def get_exercise_by_id(id):
+    exercise = db.session.get(Exercise, id)
+
+    if not exercise:
+        return jsonify({"error": f"Exercise with id {id} not found"}), 404
+
+    return jsonify(ExerciseSchema.dump(exercise)), 200
+
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
