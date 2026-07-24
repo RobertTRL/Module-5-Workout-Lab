@@ -53,7 +53,14 @@ class Exercise(db.Model):
             raise ValueError("You cannot enter None as a value")
 
         return name
-    
+
+class ExerciseSchema(Schema):
+    name = fields.String(required=True)
+    category = fields.String()
+    equipment_needed = fields.Bool()
+
+    workoutexercises = fields.List(fields.Nested(lambda: WorkoutExerciseSchema(exclude=(exercise,))))
+        
 class Workout(db.Model):
     __tablename__ = 'workouts'
 
