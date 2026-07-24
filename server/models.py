@@ -1,6 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import validates
 from sqlalchemy import MetaData
+from sqlalchemy.sql import func
 from sqlalchemy.ext.associationproxy import association_proxy
 from marshmallow import Schema, fields
 
@@ -42,6 +43,6 @@ class Workout(db.Model):
     __tablename__ = 'workouts'
 
     id = db.Column(db.Integer, primary_key=True)
-    date = db.Column(db.Date)
-    duration_minutes = db.Column(db.Integer)
-    notes = db.Column(db.String)
+    date = db.Column(db.Date, server_default=func.current_date())
+    duration_minutes = db.Column(db.Integer, db.CheckConstraints("duration_minutes > 0"))
+    notes = db.Column(db.String, db.CheckConstraints("len(notes) <= 250"))
