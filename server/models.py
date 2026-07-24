@@ -3,10 +3,10 @@ from sqlalchemy.orm import validates
 from sqlalchemy import MetaData
 from sqlalchemy.sql import func
 from sqlalchemy.ext.associationproxy import association_proxy
-from marshmallow import Schema, fields
+from marshmallow import Schema, fields, validate
 from datetime import date
 
-db = SQLAlchemy(metadata=MetaData)
+db = SQLAlchemy(metadata=MetaData())
 
 # Define Models here
 """
@@ -40,29 +40,37 @@ class Exercise(db.Model):
     category = db.Column(db.String)
     equipment_needed = db.Column(db.Boolean, default=True)
 
-    workoutexercises = db.relationship("WorkoutExercise", back_populates="exercise", cascade="all delete-orphan")
+    workoutexercises = db.relationship("WorkoutExercise", back_populates="exercise", cascade="all, delete-orphan")
 
     workouts = association_proxy("workoutexercises", "workout")
 
     @validates("name")
     def validate_name(self, key, name):
-        if not name.strip():
-            raise ValueError("You cannot enter an empty string or whitespace chars only")
-
         if name is None:
             raise ValueError("You cannot enter None as a value")
 
+        if not name.strip():
+            raise ValueError("You cannot enter an empty string or whitespace chars only")
+
         return name
-    
+
+class ExerciseSchema(Schema):
+    id = fields.Integer(dump_only=True)
+    name = fields.String(required=True)
+    category = fields.String(required=False)
+    equipment_needed = fields.Bool(required=False)
+
+    workoutexercises = fields.List(fields.Nested(lambda: WorkoutExerciseSchema, exclude=("exercise",)), dump_only=True)
+        
 class Workout(db.Model):
     __tablename__ = 'workouts'
 
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date, server_default=func.current_date())
-    duration_minutes = db.Column(db.Integer, db.CheckConstraints("duration_minutes > 0"))
+    duration_minutes = db.Column(db.Integer, db.CheckConstraint("duration_minutes > 0"), nullable=False)
     notes = db.Column(db.String(250))
 
-    workoutexercises = db.relationship("WorkoutExercise", back_populates="workout", cascade="all delete-orphan")
+    workoutexercises = db.relationship("WorkoutExercise", back_populates="workout", cascade="all, delete-orphan")
 
     exercises = association_proxy("workoutexercises", "exercise")
 
@@ -76,7 +84,7 @@ class Workout(db.Model):
 
         return dateArg
 
-    @validate_date("duration_minutes")
+    @validates("duration_minutes")
     def validate_duration_minutes(self, key, duration_minutes):
         if duration_minutes <= 0:
             raise ValueError("You cannot enter a negative duration")
@@ -85,20 +93,28 @@ class Workout(db.Model):
 
     @validates("notes")
     def validate_notes(self, key, notes):
-        if len(notes) > 250:
+        if notes and len(notes) > 250:
             raise ValueError("Your notes cannot be more than 250 chars long")
 
         return notes
-    
+
+class WorkoutSchema(Schema):
+    id = fields.Integer(dump_only=True)
+    date = fields.Date(required=False)
+    duration_minutes = fields.Integer(required=True)
+    notes = fields.String(required=False, validate=validate.Length(max=250))
+
+    workoutexercises = fields.List(fields.Nested(lambda :WorkoutExerciseSchema, exclude=("workout",)), dump_only=True)
+        
 class WorkoutExercise(db.Model):
     __tablename__ = 'workoutexercises'
 
     id = db.Column(db.Integer, primary_key=True)
     workout_id = db.Column(db.Integer, db.ForeignKey("workouts.id"), nullable=False)
     exercise_id = db.Column(db.Integer, db.ForeignKey("exercises.id"), nullable=False)
-    reps = db.Column(db.Integer, db.CheckConstraints("reps > 0"), nullable=False)
-    sets = db.Column(db.Integer, db.CheckConstraints("sets > 0"), nullable=False)
-    duration_seconds = db.Column(db.Integer, db.CheckConstraints("duration_seconds > 0"))
+    reps = db.Column(db.Integer, db.CheckConstraint("reps > 0"), nullable=False)
+    sets = db.Column(db.Integer, db.CheckConstraint("sets > 0"), nullable=False)
+    duration_seconds = db.Column(db.Integer, db.CheckConstraint("duration_seconds > 0"))
 
     exercise = db.relationship("Exercise", back_populates="workoutexercises")
 
@@ -110,3 +126,12 @@ class WorkoutExercise(db.Model):
             raise ValueError(f"Your {key} value cannot be negative")
 
         return value
+
+class WorkoutExerciseSchema(Schema):
+    id = fields.Integer(dump_only=True)
+    reps = fields.Int(required=True, validate=validate.Range(min=1))
+    sets = fields.Int(required=True, validate=validate.Range(min=1))
+    duration_seconds = fields.Int(required=False, validate=validate.Range(min=1))
+
+    exercise = fields.Nested(lambda: ExerciseSchema(exclude=("workoutexercises",)))
+    workout = fields.Nested(lambda: WorkoutSchema(exclude=("workoutexercises",)))
