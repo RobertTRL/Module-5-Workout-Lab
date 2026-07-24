@@ -46,11 +46,11 @@ class Exercise(db.Model):
 
     @validates("name")
     def validate_name(self, key, name):
-        if not name.strip():
-            raise ValueError("You cannot enter an empty string or whitespace chars only")
-
         if name is None:
             raise ValueError("You cannot enter None as a value")
+
+        if not name.strip():
+            raise ValueError("You cannot enter an empty string or whitespace chars only")
 
         return name
 
