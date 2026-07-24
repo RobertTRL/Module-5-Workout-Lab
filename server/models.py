@@ -96,7 +96,14 @@ class Workout(db.Model):
             raise ValueError("Your notes cannot be more than 250 chars long")
 
         return notes
-    
+
+class WorkoutSchema(Schema):
+    date = fields.Date()
+    duration_minutes = fields.Integer()
+    notes = fields.String(validate=validate.length(max=250))
+
+    workouts = fields.List(fields.Nested(exclude=("workout",)))
+        
 class WorkoutExercise(db.Model):
     __tablename__ = 'workoutexercises'
 
