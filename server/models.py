@@ -45,4 +45,4 @@ class Workout(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date, server_default=func.current_date())
     duration_minutes = db.Column(db.Integer, db.CheckConstraints("duration_minutes > 0"))
-    notes = db.Column(db.String, db.CheckConstraints("len(notes) <= 250"))
+    notes = db.Column(db.String(250))
