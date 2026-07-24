@@ -46,3 +46,13 @@ class Workout(db.Model):
     date = db.Column(db.Date, server_default=func.current_date())
     duration_minutes = db.Column(db.Integer, db.CheckConstraints("duration_minutes > 0"))
     notes = db.Column(db.String(250))
+
+class WorkoutExercise(db.Model):
+    __tablename__ = 'workoutexercises'
+
+    id = db.Column(db.Integer, primary_key=True)
+    workout_id = db.Column(db.Integer, db.ForeignKey("workouts.id"))
+    exercise_id = db.Column(db.Integer, db.ForeignKey("exercises.id"))
+    reps = db.Column(db.Integer, db.CheckConstraints("reps > 0"))
+    sets = db.Column(db.Integer, db.CheckConstraints("sets > 0"))
+    duration_seconds = db.Column(db.Integer, db.CheckConstraints("duration_seconds > 0"))
