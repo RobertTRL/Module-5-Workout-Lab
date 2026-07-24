@@ -131,5 +131,17 @@ def create_exercise():
 
     return jsonify(WorkoutSchema.dump(new_exercise)), 201
 
+@app.route("/exercises/<id>", methods=["DELETE"])
+def delete_exercises(id):
+    exercise = db.session.get(Exercise, id)
+    
+    if not exercise:
+        return jsonify({"error": f"Exercise with id {id} not found"}), 404
+
+    db.session.delete(exercise)
+    db.session.commit()
+
+    return jsonify(ExerciseSchema.dump(exercise)), 200
+
 if __name__ == '__main__':
     app.run(port=5555, debug=True)
