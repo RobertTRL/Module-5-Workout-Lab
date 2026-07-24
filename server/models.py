@@ -96,8 +96,8 @@ class WorkoutExercise(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     workout_id = db.Column(db.Integer, db.ForeignKey("workouts.id"), nullable=False)
     exercise_id = db.Column(db.Integer, db.ForeignKey("exercises.id"), nullable=False)
-    reps = db.Column(db.Integer, db.CheckConstraints("reps > 0"))
-    sets = db.Column(db.Integer, db.CheckConstraints("sets > 0"))
+    reps = db.Column(db.Integer, db.CheckConstraints("reps > 0"), nullable=False)
+    sets = db.Column(db.Integer, db.CheckConstraints("sets > 0"), nullable=False)
     duration_seconds = db.Column(db.Integer, db.CheckConstraints("duration_seconds > 0"))
 
     exercise = db.relationship("Exercise", back_populates="workoutexercises")
@@ -106,5 +106,7 @@ class WorkoutExercise(db.Model):
 
     @validates("reps", "sets", "duration_seconds")
     def positive_num_validator(self, key, value):
-        if value <= 0:
+        if value and value < 0:
             raise ValueError(f"Your {key} value cannot be negative")
+
+        return value
