@@ -29,3 +29,11 @@ WorkoutExercises (Join Table)
         -> duration_seconds (integer)
 
 """
+
+class Exercise(db.Model):
+    __tablename__ = 'exercises'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String)
+    category = db.Column(db.String)
+    equipment_needed = db.Column(db.Boolean)
