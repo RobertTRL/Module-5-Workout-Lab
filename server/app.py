@@ -39,7 +39,7 @@ POST /workouts/<workout_id>/exercises/<exercise_id>/workout_exercises -> Add an 
 @app.route("/workouts", methods=["GET"])
 def get_workouts():
     workouts = Workout.query.all()
-    return jsonify(WorkoutSchema.dump(workouts, many=True)), 200
+    return jsonify(WorkoutSchema().dump(workouts, many=True)), 200
 
 @app.route("/workouts/<int:id>", methods=["GET"])
 def get_workout_by_id(id):
@@ -48,20 +48,20 @@ def get_workout_by_id(id):
     if not workout:
         return jsonify({"error": f"Workout with id {id} not found"}), 404
 
-    return jsonify(WorkoutSchema.dump(workout)), 200
+    return jsonify(WorkoutSchema().dump(workout)), 200
 
 @app.route("/workouts", methods=["POST"])
 def create_workout():
     json_data = request.get_json()
 
-    if not data:
-        return jsonify({"errors" : "No data provided"}), 404
+    if not json_data:
+        return jsonify({"errors": "No data provided"}), 400
 
     try:
-        data = WorkoutSchema.load(json_data)
+        data = WorkoutSchema().load(json_data)
 
     except ValidationError as err:
-        return jsonify({"error_description" : err.messages}), 400
+        return jsonify({"error_description": err.messages}), 400
 
     try:
         new_workout = Workout(
@@ -76,24 +76,24 @@ def create_workout():
     db.session.add(new_workout)
     db.session.commit()
 
-    return jsonify(WorkoutSchema.dump(new_workout)), 201
+    return jsonify(WorkoutSchema().dump(new_workout)), 201
 
-@app.route("/workouts/<id>", methods=["DELETE"])
+@app.route("/workouts/<int:id>", methods=["DELETE"])
 def delete_workout(id):
     workout = db.session.get(Workout, id)
-    
+
     if not workout:
         return jsonify({"error": f"Workout with id {id} not found"}), 404
 
     db.session.delete(workout)
     db.session.commit()
 
-    return jsonify(WorkoutSchema.dump(workout)), 200
+    return jsonify(WorkoutSchema().dump(workout)), 200
 
 @app.route("/exercises", methods=["GET"])
 def get_exercises():
     exercises = Exercise.query.all()
-    return jsonify(ExerciseSchema.dump(exercises, many=True)), 200
+    return jsonify(ExerciseSchema().dump(exercises, many=True)), 200
 
 @app.route("/exercises/<int:id>", methods=["GET"])
 def get_exercise_by_id(id):
@@ -102,26 +102,26 @@ def get_exercise_by_id(id):
     if not exercise:
         return jsonify({"error": f"Exercise with id {id} not found"}), 404
 
-    return jsonify(ExerciseSchema.dump(exercise)), 200
+    return jsonify(ExerciseSchema().dump(exercise)), 200
 
 @app.route("/exercises", methods=["POST"])
 def create_exercise():
     json_data = request.get_json()
 
-    if not data:
-        return jsonify({"errors" : "No data provided"}), 404
+    if not json_data:
+        return jsonify({"errors": "No data provided"}), 400
 
     try:
-        data = ExerciseSchema.load(json_data)
+        data = ExerciseSchema().load(json_data)
 
     except ValidationError as err:
-        return jsonify({"error_description" : err.messages}), 400
+        return jsonify({"error_description": err.messages}), 400
 
     try:
         new_exercise = Exercise(
             name=data["name"],
             category=data.get("category"),
-            equipment_needed=data.get("equipment_needed"),
+            equipment_needed=data.get("equipment_needed", True),
         )
 
     except ValueError as err:
@@ -130,19 +130,19 @@ def create_exercise():
     db.session.add(new_exercise)
     db.session.commit()
 
-    return jsonify(WorkoutSchema.dump(new_exercise)), 201
+    return jsonify(ExerciseSchema().dump(new_exercise)), 201
 
-@app.route("/exercises/<id>", methods=["DELETE"])
+@app.route("/exercises/<int:id>", methods=["DELETE"])
 def delete_exercises(id):
     exercise = db.session.get(Exercise, id)
-    
+
     if not exercise:
         return jsonify({"error": f"Exercise with id {id} not found"}), 404
 
     db.session.delete(exercise)
     db.session.commit()
 
-    return jsonify(ExerciseSchema.dump(exercise)), 200
+    return jsonify(ExerciseSchema().dump(exercise)), 200
 
 @app.route("/workouts/<int:workout_id>/exercises/<int:exercise_id>/workout_exercises", methods=["POST"])
 def add_exercise_to_workout(workout_id, exercise_id):
@@ -156,7 +156,7 @@ def add_exercise_to_workout(workout_id, exercise_id):
 
     try:
         data = WorkoutExerciseSchema(exclude=("workout", "exercise")).load(json_data)
-        
+
     except ValidationError as err:
         return jsonify({"errors": err.messages}), 400
 
